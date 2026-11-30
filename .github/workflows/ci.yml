@@ -37,7 +37,7 @@ jobs:
 
       - name: Run unit and mocked UI tests
         run: |
-          pytest -v tests/test_metrics.py tests/test_predictor_logic.py tests/test_sample_data_and_app.py
+          pytest -v tests/test_download_models.py tests/test_metrics.py tests/test_predictor_logic.py tests/test_sample_data_and_app.py
 
   record-scheduled-result:
     if: always() && github.event_name == 'schedule'

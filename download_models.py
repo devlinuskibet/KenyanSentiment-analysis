@@ -37,11 +37,13 @@ def download_models(
     # Ensure the destination directory exists before downloading.
     target_dir.mkdir(parents=True, exist_ok=True)
 
+    download_token = (token or os.environ.get("HF_TOKEN") or "").strip() or None
+
     # Download all repository files into sentiment_models/.
     snapshot_download(
         repo_id=repo_id,
         local_dir=str(target_dir),
-        token=token or os.environ.get("HF_TOKEN"),
+        token=download_token,
     )
     return target_dir
 
