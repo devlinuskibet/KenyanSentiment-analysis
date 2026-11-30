@@ -39,8 +39,45 @@ jobs:
         run: |
           pytest -v tests/test_metrics.py tests/test_predictor_logic.py tests/test_sample_data_and_app.py
 
+  record-scheduled-result:
+    if: always() && github.event_name == 'schedule'
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Record and commit scheduled test result
+        env:
+          TEST_RESULT: ${{ needs.unit-tests.result }}
+          COMMIT_AUTHOR_EMAIL: ${{ secrets.COMMIT_AUTHOR_EMAIL }}
+        run: |
+          if [ -z "$COMMIT_AUTHOR_EMAIL" ]; then
+            echo "::error::Add the COMMIT_AUTHOR_EMAIL repository secret with a verified GitHub email."
+            exit 1
+          fi
+
+          timestamp="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          mkdir -p automation
+          if [ ! -f automation/test-run-history.csv ]; then
+            printf 'timestamp_utc,result\n' > automation/test-run-history.csv
+          fi
+          printf '%s,%s\n' "$timestamp" "$TEST_RESULT" >> automation/test-run-history.csv
+
+          git config user.name "Daily Health Check"
+          git config user.email "$COMMIT_AUTHOR_EMAIL"
+          git add automation/test-run-history.csv
+          git commit -m "ci: record scheduled test result $timestamp"
+          git push origin HEAD:main
+
   integration-tests:
     needs: unit-tests
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
 
     steps:
