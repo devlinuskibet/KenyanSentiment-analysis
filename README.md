@@ -30,6 +30,10 @@ streamlit run app.py
 
 `scikit-learn` is pinned to `1.6.1` in `requirements.txt` to match `sentiment_models/versions.json`. If the runtime version differs, the sidebar displays a warning because `joblib` pipelines can break across `scikit-learn` versions.
 
+## Continuous Integration
+
+GitHub Actions runs the unit and mocked UI tests on pushes and pull requests to `main`. It also runs those tests every two hours (12 scheduled runs per day, in UTC). Scheduled runs skip downloading the model and running real-model integration tests; those integration tests still run on pushes and pull requests.
+
 ## Input Format
 
 CSV files (such as `sample_tests.csv`) and manual table entries use:
