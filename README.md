@@ -34,6 +34,8 @@ streamlit run app.py
 
 GitHub Actions runs the unit and mocked UI tests on pushes and pull requests to `main`. It also runs those tests every two hours (12 scheduled runs per day, in UTC). Scheduled runs skip downloading the model and running real-model integration tests; those integration tests still run on pushes and pull requests.
 
+Each scheduled run commits its UTC timestamp and test job result (`success`, `failure`, or another GitHub Actions result) to `automation/test-run-history.csv`. To attribute those commits to your GitHub profile, add a repository Actions secret named `COMMIT_AUTHOR_EMAIL` under **Settings > Secrets and variables > Actions**. Use an email verified on GitHub; a GitHub noreply email is preferable if you do not want your personal email visible in public commit metadata. The commit author is `Daily Health Check`; GitHub Actions is the pusher. GitHub may delay scheduled runs during busy periods.
+
 ## Input Format
 
 CSV files (such as `sample_tests.csv`) and manual table entries use:
